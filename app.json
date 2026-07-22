@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Τεχνίτης SOS",
+    "slug": "technitis-sos",
+    "version": "1.0.0",
+    "scheme": "technitissos",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0F14"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.technitis.sos",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Χρησιμοποιούμε την τοποθεσία σας για να βρούμε κοντινούς τεχνίτες / We use your location to find nearby technicians.",
+        "NSPhotoLibraryUsageDescription": "Επιλέξτε φωτογραφία για την εργασία σας / Select a photo for your job request."
+      }
+    },
+    "android": {
+      "package": "com.technitis.sos",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B0F14"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "TODO_GOOGLE_MAPS_ANDROID_API_KEY"
+        }
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Χρησιμοποιούμε την τοποθεσία σας για να βρούμε κοντινούς τεχνίτες / We use your location to find nearby technicians."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Επιλέξτε φωτογραφία για την εργασία σας / Select a photo for your job request."
+        }
+      ]
+    ]
+  }
+}
