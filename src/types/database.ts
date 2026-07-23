@@ -88,6 +88,7 @@ export interface Review {
 // ---- Write payloads (only ever the writable columns) ----
 
 export interface CreateJobInput {
+  id?: string; // optional client-generated uuid (so a photo can be uploaded to its folder)
   client_id: string;
   category: TradeCategory;
   description?: string | null;

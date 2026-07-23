@@ -68,17 +68,20 @@ export async function getActiveJobForTechnician(
  * is a generated column computed server-side; never include it in the payload.
  */
 export async function createJob(input: CreateJobInput): Promise<Job> {
+  const payload: Record<string, unknown> = {
+    client_id: input.client_id,
+    category: input.category,
+    description: input.description ?? null,
+    photo_url: input.photo_url ?? null,
+    location_lat: input.location_lat,
+    location_lng: input.location_lng,
+    address: input.address ?? null,
+  };
+  if (input.id) payload.id = input.id;
+
   const { data, error } = await supabase
     .from('jobs')
-    .insert({
-      client_id: input.client_id,
-      category: input.category,
-      description: input.description ?? null,
-      photo_url: input.photo_url ?? null,
-      location_lat: input.location_lat,
-      location_lng: input.location_lng,
-      address: input.address ?? null,
-    })
+    .insert(payload)
     .select()
     .single();
   if (error) throw error;

@@ -4,7 +4,7 @@ On-demand emergency home repairs (plumber, electrician, locksmith) connecting cl
 
 **Stack:** React Native (Expo, TypeScript) · Supabase (Postgres + PostGIS, Auth, Storage, Realtime) · React Navigation · react-native-maps · Zustand · NativeWind.
 
-> **Build status:** Phase 1 (database schema + Supabase client/API layer + project scaffolding) is complete. Phase 2 (Zustand stores, navigation, screens) is next.
+> **Build status:** Complete. Database schema + Supabase client/API layer (Phase 1) and the React Native app — Zustand stores, navigation, and all screens (Phase 2) — are implemented. UI is bilingual (Ελληνικά / English, toggle in the header/Profile).
 
 ---
 
@@ -47,6 +47,18 @@ Open **SQL Editor** in the Supabase Dashboard and run, in order:
 - RPCs: `accept_job`, `decline_job`, `veto_job`, `release_job`.
 - Triggers: auto `updated_at`; availability auto-flips across the job lifecycle; `completed_jobs` increment.
 - RLS: technicians only *see* pending jobs within their service radius / categories (PostGIS `ST_DWithin`).
+
+### Enable Realtime on the `jobs` table (required)
+
+The dispatch/status sync uses Realtime `postgres_changes` on `jobs` (RLS-filtered per user). Enable it once:
+
+- **Dashboard:** Database → **Replication** → `supabase_realtime` → add the `public.jobs` table, **or** run:
+
+```sql
+alter publication supabase_realtime add table public.jobs;
+```
+
+> Live GPS uses **Presence** (channel `job:<jobId>`), which needs no publication and no table.
 
 ---
 
@@ -104,7 +116,7 @@ Then press `i` (iOS simulator), `a` (Android emulator), or scan the QR code with
 
 ```
 .
-├── App.tsx                     # Phase 1 status placeholder (Phase 2 replaces with navigation)
+├── App.tsx                     # Providers + NavigationContainer + RootNavigator
 ├── app.json                    # Expo config (permissions, maps key placeholder)
 ├── global.css                  # Tailwind directives (NativeWind)
 ├── tailwind.config.js          # SOS color palette
@@ -113,16 +125,26 @@ Then press `i` (iOS simulator), `a` (Android emulator), or scan the QR code with
 │   └── 0002_storage.sql        # buckets + storage policies
 └── src/
     ├── constants/categories.ts # trades, bilingual labels, price estimates, veto window
+    ├── i18n/index.ts           # EL/EN dictionary + useT() hook
     ├── types/database.ts       # TypeScript models of the schema
-    └── lib/
-        ├── supabase.ts         # client, auth-state helper, channel teardown helper
-        └── api/                # UI-free data layer
-            ├── auth.ts         # signup/login, profile, role selection
-            ├── technician.ts   # onboarding, availability
-            ├── jobs.ts         # createJob + RPC wrappers (accept/decline/veto/release)
-            ├── storage.ts      # job photo (signed URL) + avatar (public) uploads
-            └── realtime.ts     # postgres_changes feeds + Presence GPS channel
+    ├── lib/
+    │   ├── supabase.ts         # client, auth-state helper, channel teardown helper
+    │   ├── location.ts         # expo-location helpers
+    │   ├── uuid.ts             # client-side job id (for photo folder)
+    │   └── api/                # UI-free data layer
+    │       ├── auth.ts         # signup/login, profile, role selection
+    │       ├── technician.ts   # onboarding, availability
+    │       ├── jobs.ts         # createJob + RPC wrappers (accept/decline/veto/release)
+    │       ├── storage.ts      # job photo (signed URL) + avatar (public) uploads
+    │       └── realtime.ts     # postgres_changes feeds + Presence GPS channel
+    ├── store/                  # Zustand: useAuthStore, useJobStore, useTechStore, useSettingsStore
+    ├── components/             # ui, JobCard, PinMap, TrackMap, Avatar, SignedImage, StarRating, LangToggle
+    ├── navigation/             # RootNavigator (auth → role → onboarding gates → tabs + modals)
+    └── screens/                # Auth, RoleSelection, TechnicianOnboarding, Client/Technician home,
+                                # NewJobRequest, JobTracking, JobDetail, Profile
 ```
+
+> **Note:** runtime was not exercised in the build sandbox (no device/emulator or Supabase env there). The full TypeScript project compiles cleanly (`npx tsc --noEmit`); run it locally on a device/emulator against your Supabase project to try the flows end-to-end.
 
 ---
 

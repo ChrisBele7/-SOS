@@ -17,7 +17,11 @@ React Native (Expo managed, TS) · Supabase (Postgres+PostGIS, Auth, Storage, Re
 
 ## Build phases
 - [x] Phase 1 (DONE 2026-06): SQL migration (schema, 4 RPCs, triggers, RLS), storage buckets+policies, Supabase client + auth-state helper, UI-free API/data layer (auth/jobs/technician/storage/realtime), TS types, constants (bilingual categories + price estimates), Expo/NativeWind config, README. `tsc --noEmit` passes clean.
-- [ ] Phase 2 (PENDING USER CONFIRMATION): Zustand stores (useAuthStore/useJobStore/useTechStore), navigation (auth stack, role gate, onboarding gate, tabs, modal stack), all screens (Section 7). Bilingual EL/EN UI. SOS palette (sos red / ink dark / beacon amber / safe green).
+- [x] Phase 2 (DONE 2026-06): Zustand stores (useAuthStore/useJobStore/useTechStore + useSettingsStore for lang), navigation (auth stack → role gate → onboarding gate → tabs + modal group), all 9 Section-7 screens, i18n (EL/EN dictionary + useT), reusable components (ui/JobCard/PinMap/TrackMap/Avatar/SignedImage/StarRating/LangToggle), SOS dark palette. `tsc --noEmit` passes clean. Live GPS = Presence-only; transitions = RPC-only; generated geo cols never written.
+
+## Testing status
+- Runtime NOT exercised in sandbox: it's an Expo RN app + external Supabase, no device/emulator or EXPO_PUBLIC env available here, and the web-based testing agent cannot drive a native RN app. Validation = full-project `npx tsc --noEmit` (green). User must run locally on device/emulator against their Supabase project.
+- Required Supabase dashboard step documented: enable Realtime on `public.jobs` (add to `supabase_realtime` publication). Presence needs no publication.
 
 ## Known spec gaps (do not silently patch)
 - `markPaid`: provided migration has no RLS UPDATE policy granting a client this write on a completed job → may be rejected by RLS. Left as plain update with a `// TODO` note; do not widen RLS without explicit spec change.
