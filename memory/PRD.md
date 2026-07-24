@@ -24,7 +24,10 @@ React Native (Expo managed, TS) · Supabase (Postgres+PostGIS, Auth, Storage, Re
 - Required Supabase dashboard step documented: enable Realtime on `public.jobs` (add to `supabase_realtime` publication). Presence needs no publication.
 
 ## Known spec gaps (do not silently patch)
-- `markPaid`: provided migration has no RLS UPDATE policy granting a client this write on a completed job → may be rejected by RLS. Left as plain update with a `// TODO` note; do not widen RLS without explicit spec change.
+- `markPaid`: RESOLVED 2026-06 — user added a `mark_job_paid` SECURITY DEFINER RPC (checks client_id=auth.uid() + status='completed'). `jobsApi.markPaid` now calls `supabase.rpc('mark_job_paid', { p_job_id })` then re-fetches the row, consistent with accept/decline/veto/release. No direct table UPDATE, no RLS widening.
+
+## Seed / test data
+- `scripts/seed.mjs` (run `yarn seed`) uses the Supabase Admin API (SERVICE ROLE key via env, never bundled) to create: client + technician accounts, technician_details (availability=true, all trades, Athens 15km), and one pending plumber job inside the service area. Credentials recorded in `memory/test_credentials.md`.
 
 ## Out of scope (MVP, // TODO only)
 Video calling, real payment gateway (only `is_paid` toggle), push notifications (in-app Realtime only, no expo-notifications), admin dashboard, audio.

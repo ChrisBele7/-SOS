@@ -112,6 +112,36 @@ Then press `i` (iOS simulator), `a` (Android emulator), or scan the QR code with
 
 ---
 
+## 8. Seed test data (optional)
+
+Populate one client, one available technician (with `technician_details`), and
+one pending job so you can test the accept → veto → en_route flow immediately.
+
+This uses the Supabase **Admin API**, so it needs your **service_role** key
+(Project Settings → API). That key is a secret: it is only read by the local
+script and is **never** imported by the app. Do not commit it.
+
+```bash
+# option A: inline env vars
+SUPABASE_URL=https://YOUR_REF.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY \
+yarn seed
+
+# option B: env file (Node 20.6+), create .env.seed then:
+node --env-file=.env.seed scripts/seed.mjs
+```
+
+Seeded accounts (also in `memory/test_credentials.md`):
+
+| Role       | Email                 | Password  |
+| ---------- | --------------------- | --------- |
+| Client     | client@technitis.test | Passw0rd! |
+| Technician | tech@technitis.test   | Passw0rd! |
+
+Re-running the seed keeps the accounts and refreshes a single pending job.
+
+---
+
 ## Project structure
 
 ```

@@ -132,24 +132,6 @@ export async function updateJobStatus(
   return data as Job;
 }
 
-/**
- * MVP "mark as paid" toggle (no real payment gateway).
- * TODO: the provided migration (Section 4) has no RLS UPDATE policy that grants
- * a client this write on a completed job, so this may be rejected until such a
- * policy is added. Left as-is intentionally — do NOT widen RLS here without an
- * explicit spec change.
- */
-export async function markPaid(jobId: string): Promise<Job> {
-  const { data, error } = await supabase
-    .from('jobs')
-    .update({ is_paid: true })
-    .eq('id', jobId)
-    .select()
-    .single();
-  if (error) throw error;
-  return data as Job;
-}
-
 export async function submitReview(
   jobId: string,
   rating: number,
@@ -197,4 +179,16 @@ export async function releaseJob(jobId: string, reason: string): Promise<Job> {
   });
   if (error) throw error;
   return data as Job;
+}
+
+/**
+ * MVP "mark as paid" — via the mark_job_paid SECURITY DEFINER RPC (checks
+ * client_id = auth.uid() and status = 'completed', sets is_paid = true).
+ * Consistent with accept/decline/veto/release: state-changing writes go through
+ * RPCs, never a direct table UPDATE. Re-fetches the row to return the fresh job.
+ */
+export async function markPaid(jobId: string): Promise<Job> {
+  const { error } = await supabase.rpc('mark_job_paid', { p_job_id: jobId });
+  if (error) throw error;
+  return getJob(jobId);
 }
