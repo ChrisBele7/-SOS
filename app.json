@@ -13,7 +13,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#0B0F14"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.technitis.sos",
@@ -53,7 +55,8 @@
         {
           "photosPermission": "Επιλέξτε φωτογραφία για την εργασία σας / Select a photo for your job request."
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }

@@ -38,13 +38,14 @@ Open **SQL Editor** in the Supabase Dashboard and run, in order:
 
 1. `supabase/migrations/0001_init.sql` — extensions, tables, triggers, the four RPCs, and Row Level Security policies.
 2. `supabase/migrations/0002_storage.sql` — creates the `job-photos` (private) and `avatars` (public) buckets and their storage policies.
+3. `supabase/migrations/0003_mark_job_paid.sql` — the `mark_job_paid` RPC (client marks a completed job as paid).
 
 > If you use the Supabase CLI instead: `supabase db push` (or `supabase migration up`) with these files in `supabase/migrations/`.
 
 ### What the schema gives you
 - `profiles` (auto-created on signup by a trigger, `role = NULL` until chosen).
 - `technician_details`, `jobs`, `job_updates`, `job_releases`, `reviews`.
-- RPCs: `accept_job`, `decline_job`, `veto_job`, `release_job`.
+- RPCs: `accept_job`, `decline_job`, `veto_job`, `release_job`, `mark_job_paid`.
 - Triggers: auto `updated_at`; availability auto-flips across the job lifecycle; `completed_jobs` increment.
 - RLS: technicians only *see* pending jobs within their service radius / categories (PostGIS `ST_DWithin`).
 
